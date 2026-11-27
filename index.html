@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Ordem de Serviços - TI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>TechService - Controle de Ordens de Serviço</h1>
+    <nav>
+      <button type="button" onclick="mostrarAba('os')">Ordens de Serviço</button>
+      <button type="button" onclick="mostrarAba('clientes')">Cadastrar Clientes</button>
+      <button type="button" onclick="mostrarAba('tecnicos')">Cadastrar Técnicos</button>
+      <button type="button" onclick="mostrarAba('catalogo')">Peças e Serviços</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- ABA 1: ORDENS DE SERVIÇO -->
+    <div id="aba-os" class="aba">
+      <h2>Gerenciamento de Ordens de Serviço</h2>
+
+      <div class="resumo">
+        <div class="card"><span>Abertas: </span><strong id="qtd-abertas">0</strong></div>
+        <div class="card"><span>Em Execução: </span><strong id="qtd-execucao">0</strong></div>
+        <div class="card"><span>Concluídas: </span><strong id="qtd-concluidas">0</strong></div>
+        <div class="card"><span>Faturamento: </span><strong id="valor-faturamento">R$ 0.00</strong></div>
+      </div>
+
+      <form class="formulario" onsubmit="cadastrarOS(event)">
+        <select id="select-cliente-os" required></select>
+        <select id="select-tecnico-os" required></select>
+        <input type="text" id="equipamento-os" placeholder="Equipamento (ex: Notebook Dell)" required>
+        <input type="text" id="defeito-os" placeholder="Defeito relatado" required>
+        <button type="submit" class="btn btn-primario">Criar OS</button>
+      </form>
+
+      <table id="tabela-principal-os">
+        <thead>
+          <tr>
+            <th>Protocolo</th>
+            <th>Cliente</th>
+            <th>Técnico</th>
+            <th>Equipamento</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th class="no-print">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-os"></tbody>
+      </table>
+
+      <!-- PAINEL DE DETALHES DA OS -->
+      <div id="caixa-detalhes" class="painel-detalhes escondido">
+        <div class="topo-detalhes">
+          <h3 id="titulo-detalhes">Detalhes da OS</h3>
+          <div class="no-print">
+            <button type="button" class="btn btn-imprimir" onclick="window.print()">Imprimir Recibo</button>
+            <button type="button" class="btn btn-fechar" onclick="fecharDetalhes()">Fechar</button>
+          </div>
+        </div>
+
+        <p id="info-detalhes"></p>
+        <p style="margin-top: 6px;"><strong>Defeito:</strong> <span id="texto-defeito"></span></p>
+
+        <div class="linha-controle no-print">
+          <label><strong>Status da OS:</strong></label>
+          <select id="select-status-os" onchange="alterarStatusOS()">
+            <option value="Aberta">Aberta</option>
+            <option value="Em Execução">Em Execução</option>
+            <option value="Concluída">Concluída</option>
+          </select>
+        </div>
+
+        <div class="linha-controle no-print">
+          <label><strong>Adicionar Peça/Serviço:</strong></label>
+          <select id="select-item-catalogo"></select>
+          <button type="button" class="btn btn-primario" onclick="adicionarItemNaOS()">Adicionar</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-itens-os"></tbody>
+        </table>
+
+        <div class="total-box">
+          <strong>Total do Orçamento: <span id="total-os-detalhes">R$ 0.00</span></strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: CLIENTES -->
+    <div id="aba-clientes" class="aba escondido">
+      <h2>Cadastro de Clientes</h2>
+      <form class="formulario" onsubmit="cadastrarCliente(event)">
+        <input type="text" id="nome-cliente" placeholder="Nome completo" required>
+        <input type="text" id="cpf-cliente" placeholder="CPF" required>
+        <input type="text" id="tel-cliente" placeholder="Telefone" required>
+        <button type="submit" class="btn btn-primario">Salvar Cliente</button>
+      </form>
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Ação</th></tr>
+        </thead>
+        <tbody id="lista-clientes"></tbody>
+      </table>
+    </div>
+
+    <!-- ABA 3: TÉCNICOS -->
+    <div id="aba-tecnicos" class="aba escondido">
+      <h2>Cadastro de Técnicos</h2>
+      <form class="formulario" onsubmit="cadastrarTecnico(event)">
+        <input type="text" id="nome-tecnico" placeholder="Nome do técnico" required>
+        <input type="text" id="esp-tecnico" placeholder="Especialidade (ex: Redes, Hardware)" required>
+        <button type="submit" class="btn btn-primario">Salvar Técnico</button>
+      </form>
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Especialidade</th><th>Ação</th></tr>
+        </thead>
+        <tbody id="lista-tecnicos"></tbody>
+      </table>
+    </div>
+
+    <!-- ABA 4: CATÁLOGO DE PEÇAS E SERVIÇOS -->
+    <div id="aba-catalogo" class="aba escondido">
+      <h2>Catálogo de Peças e Serviços</h2>
+      <form class="formulario" onsubmit="cadastrarItem(event)">
+        <input type="text" id="nome-item" placeholder="Nome da peça ou serviço" required>
+        <select id="tipo-item">
+          <option value="Peça">Peça</option>
+          <option value="Serviço">Serviço</option>
+        </select>
+        <input type="number" id="preco-item" placeholder="Preço (R$)" step="0.01" min="0" required>
+        <input type="number" id="estoque-item" placeholder="Estoque (só para peça)" min="0" value="0">
+        <button type="submit" class="btn btn-primario">Salvar Item</button>
+      </form>
+      <table>
+        <thead>
+          <tr><th>Descrição</th><th>Tipo</th><th>Preço</th><th>Estoque</th><th>Ação</th></tr>
+        </thead>
+        <tbody id="lista-catalogo"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
